@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="Arial, sans-serif" font-size="12">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
+<rect width="900" height="380" fill="#fff"/>
+<text x="450" y="26" text-anchor="middle" font-size="18" font-weight="bold">Карта контекстів: LabBook</text>
+<rect x="330" y="50" width="240" height="60" rx="8" fill="#999"/><text x="450" y="76" text-anchor="middle" fill="#fff" font-weight="bold">Університетський SSO</text><text x="450" y="94" text-anchor="middle" fill="#fff" font-size="11">[зовнішня система, Generic]</text>
+<rect x="30" y="190" width="240" height="110" rx="8" fill="#438dd5"/><text x="150" y="222" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">Equipment &amp; Access</text><text x="150" y="244" text-anchor="middle" fill="#fff" font-size="11">[Supporting]</text><text x="150" y="264" text-anchor="middle" fill="#fff" font-size="11">каталог, статус, допуски</text>
+<rect x="330" y="190" width="240" height="110" rx="8" fill="#1168bd"/><text x="450" y="222" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">Booking</text><text x="450" y="244" text-anchor="middle" fill="#fff" font-size="11">[Core]</text><text x="450" y="264" text-anchor="middle" fill="#fff" font-size="11">EquipmentSchedule, TimeSlot</text><text x="450" y="280" text-anchor="middle" fill="#fff" font-size="11">ScheduleRepository (порт)</text>
+<rect x="630" y="190" width="240" height="110" rx="8" fill="#438dd5"/><text x="750" y="222" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">Notifications</text><text x="750" y="244" text-anchor="middle" fill="#fff" font-size="11">[Generic]</text><text x="750" y="264" text-anchor="middle" fill="#fff" font-size="11">канали, шаблони, повтори</text>
+<g stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#a)">
+<line x1="270" y1="245" x2="330" y2="245"/>
+<line x1="570" y1="245" x2="630" y2="245"/>
+<line x1="420" y1="110" x2="200" y2="190" stroke-dasharray="4,3"/>
+<line x1="450" y1="110" x2="450" y2="190" stroke-dasharray="4,3"/>
+</g>
+<g font-size="11" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">
+<text x="300" y="215" text-anchor="middle">U→D</text><text x="300" y="228" text-anchor="middle">Cust/Supp</text><text x="300" y="283" text-anchor="middle">+ ACL</text>
+<text x="600" y="205" text-anchor="middle">Published</text><text x="600" y="218" text-anchor="middle">Language</text><text x="600" y="283" text-anchor="middle">події</text>
+<text x="290" y="145">UserId</text><text x="460" y="155">UserId</text>
+</g>
+<text x="450" y="345" text-anchor="middle" font-size="11" fill="#444">Суцільна лінія — залежність за моделлю; пунктир — ідентифікатор користувача з SSO</text>
+</svg>

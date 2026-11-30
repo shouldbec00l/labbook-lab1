@@ -1,0 +1,9 @@
+flowchart LR
+    SSO["SSO<br/>(зовнішня система)"]
+    EA["Equipment & Access<br/>(Supporting)<br/>каталог, допуски"]
+    BK["Booking<br/>(Core)<br/>EquipmentSchedule"]
+    NT["Notifications<br/>(Generic)<br/>канали, шаблони"]
+    EA -- "U→D: Customer/Supplier<br/>(ACL у Booking)" --> BK
+    BK -- "Published Language:<br/>BookingConfirmed/Cancelled/Completed" --> NT
+    SSO -. "UserId" .-> BK
+    SSO -. "UserId" .-> EA

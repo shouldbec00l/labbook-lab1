@@ -36,22 +36,21 @@
 <line x1="160" y1="285" x2="250" y2="170"/>
 <line x1="350" y1="190" x2="350" y2="270"/>
 <line x1="450" y1="115" x2="830" y2="115"/>
-<line x1="450" y1="300" x2="480" y2="300" stroke="none"/>
 <line x1="400" y1="390" x2="400" y2="470"/>
 <line x1="655" y1="370" x2="480" y2="470"/>
 <line x1="750" y1="320" x2="830" y2="320"/>
 <line x1="510" y1="380" x2="830" y2="510"/>
 <line x1="510" y1="290" x2="830" y2="140" stroke-dasharray="4,3"/>
 </g>
-<g font-size="10" fill="#222">
+<g font-size="10" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">
 <text x="165" y="100">HTTPS</text>
 <text x="165" y="235">HTTPS</text>
 <text x="358" y="235">HTTPS, JSON/REST</text>
 <text x="560" y="108">Вхід [OIDC, PKCE]</text>
 <text x="408" y="432">SQL (TCP)</text>
-<text x="545" y="440">Читає outbox [SQL]</text>
+<text x="535" y="478">Читає outbox [SQL]</text>
 <text x="755" y="312">SMTP (TLS)</text>
-<text x="640" y="470">Експорт [HTTPS, iCalendar]</text>
-<text x="612" y="215">Перевірка токенів</text><text x="612" y="228">[OIDC/JWKS]</text>
+<text x="640" y="525">Експорт [HTTPS, iCalendar]</text>
+<text x="650" y="232">Перевірка токенів</text><text x="650" y="245">[OIDC/JWKS]</text>
 </g>
 </svg>

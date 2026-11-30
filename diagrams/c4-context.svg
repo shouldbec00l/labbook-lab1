@@ -32,7 +32,7 @@
 <line x1="560" y1="240" x2="690" y2="250"/>
 <line x1="560" y1="275" x2="690" y2="375"/>
 </g>
-<g font-size="11" fill="#222">
+<g font-size="11" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">
 <text x="235" y="165">Шукає слоти, бронює</text><text x="258" y="180">[HTTPS]</text>
 <text x="215" y="285">Керує обладнанням,</text><text x="225" y="300">допусками [HTTPS]</text>
 <text x="590" y="150">Автентифікація [OIDC]</text>
