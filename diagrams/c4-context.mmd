@@ -1,0 +1,17 @@
+C4Context
+    title System Context: LabBook
+
+    Person(researcher, "Дослідник", "Студент, аспірант, науковець; бронює обладнання")
+    Person(admin, "Лаборант", "Керує обладнанням, допусками та звітами")
+
+    System(labbook, "LabBook", "Бронювання спільного лабораторного обладнання")
+
+    System_Ext(sso, "Університетський SSO", "Автентифікація користувачів")
+    System_Ext(mail, "Поштовий сервіс", "Доставка листів")
+    System_Ext(cal, "Календар користувача", "Google/Outlook Calendar")
+
+    Rel(researcher, labbook, "Шукає слоти, бронює", "HTTPS")
+    Rel(admin, labbook, "Керує обладнанням і допусками", "HTTPS")
+    Rel(labbook, sso, "Автентифікує користувачів", "OIDC")
+    Rel(labbook, mail, "Надсилає сповіщення", "SMTP")
+    Rel(labbook, cal, "Експортує бронювання", "HTTPS, iCalendar")

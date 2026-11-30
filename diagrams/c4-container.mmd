@@ -1,0 +1,26 @@
+C4Container
+    title Container diagram: LabBook
+
+    Person(researcher, "Дослідник", "Бронює обладнання")
+    Person(admin, "Лаборант", "Керує обладнанням")
+
+    System_Ext(sso, "Університетський SSO", "OIDC")
+    System_Ext(mail, "Поштовий сервіс", "SMTP")
+    System_Ext(cal, "Календар користувача", "iCalendar")
+
+    System_Boundary(lb, "LabBook") {
+        Container(spa, "Web SPA", "TypeScript, React", "Інтерфейс дослідника та лаборанта")
+        Container(api, "Backend API", "Python/FastAPI, модульний моноліт", "Модулі: Бронювання, Доступ, Обладнання, Звіти, Сповіщення")
+        Container(worker, "Notification Worker", "Окремий процес того ж коду", "Відправлення листів з повторами")
+        ContainerDb(db, "PostgreSQL", "PostgreSQL 16", "Бронювання, обладнання, допуски, outbox, журнал")
+    }
+
+    Rel(researcher, spa, "Користується", "HTTPS")
+    Rel(admin, spa, "Користується", "HTTPS")
+    Rel(spa, api, "Запити", "HTTPS, JSON/REST")
+    Rel(spa, sso, "Вхід", "OIDC, PKCE")
+    Rel(api, sso, "Перевіряє токени", "OIDC/JWKS")
+    Rel(api, db, "Читає/пише", "SQL, TCP")
+    Rel(worker, db, "Читає outbox", "SQL, TCP")
+    Rel(worker, mail, "Надсилає листи", "SMTP, TLS")
+    Rel(api, cal, "Експорт бронювань", "HTTPS, iCalendar")
