@@ -20,7 +20,12 @@
 | `diagrams/context-map.*` | Карта контекстів |
 | `adr/0002-ddd-core-ports-adapters.md` | ADR про агрегат і порти/адаптери |
 | `src/labbook/` | Доменне ядро (`domain/`) і адаптер у пам'яті (`adapters/`) |
-| `tests/` | Тести домену |
+| `tests/` | Тести домену та Saga |
+| `08-saga.md` | ЛР3: процес, контракти, стани, перевірки, обмеження |
+| `diagrams/saga-sequence.*` | Діаграма послідовності Saga |
+| `adr/0003-orchestrated-saga.md` | ADR про оркестровану Saga |
+| `src/labbook/saga/` | Контракти, учасники, оркестратор, демонстрація |
+| `results/saga-runs.txt` | Журнали та результати чотирьох перевірок |
 
 ## Коротко
 
@@ -35,4 +40,14 @@ pip install pytest
 python -m pytest -v
 ```
 
-Налаштування шляху до `src` задано в `pytest.ini`. Очікуваний результат: `25 passed`.
+Налаштування шляху до `src` задано в `pytest.ini`. Очікуваний результат: `38 passed` (25 тестів домену й 13 тестів Saga).
+
+## Запуск Saga (ЛР3)
+
+```bash
+python run_saga_demo.py              # стани, журнали й перевірки чотирьох сценаріїв
+python run_saga_demo.py > results/saga-runs.txt   # зберегти результат у файл
+python -m pytest tests/test_saga.py -v            # автоматичні тести Saga
+```
+
+Симуляція працює в одному процесі й не зберігає стан після перезапуску (див. `08-saga.md`, розділ 8.7).

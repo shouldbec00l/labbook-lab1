@@ -1,0 +1,73 @@
+
+=== 1. Успішний процес ===
+початковий стан: {'saga': None, 'bookings': [], 'quota_u1': 5.0}
+кінцевий стан:   {'saga': 'COMPLETED', 'bookings': [('b1', 'confirmed')], 'quota_u1': 3.0}
+журнал:
+  01 [s1] saga STARTED
+  02 [s1] -> ReserveSlot op=s1:reserve
+  03 [s1] <- ReserveSlot ok
+  04 [s1] -> ChargeQuota op=s1:charge
+  05 [s1] <- ChargeQuota ok
+  06 [s1] saga COMPLETED
+перевірка: saga COMPLETED: OK
+перевірка: слот підтверджено: OK
+перевірка: квоту списано 5 -> 3: OK
+
+=== 2. Відмова другого кроку з компенсацією ===
+початковий стан: {'saga': None, 'bookings': [], 'quota_u1': 1.0}
+кінцевий стан:   {'saga': 'COMPENSATED', 'bookings': [('b1', 'cancelled')], 'quota_u1': 1.0}
+журнал:
+  01 [s1] saga STARTED
+  02 [s1] -> ReserveSlot op=s1:reserve
+  03 [s1] <- ReserveSlot ok
+  04 [s1] -> ChargeQuota op=s1:charge
+  05 [s1] <- ChargeQuota ERR QuotaExceeded
+  06 [s1] крок 2 відхилено: QuotaExceeded; запуск компенсації
+  07 [s1] -> ReleaseSlot op=s1:release
+  08 [s1] <- ReleaseSlot ok
+  09 [s1] saga COMPENSATED
+перевірка: saga COMPENSATED: OK
+перевірка: слот скасовано: OK
+перевірка: квота без змін: OK
+
+=== 3. Повтор команд без повторного ефекту ===
+початковий стан: {'saga': None, 'bookings': [], 'quota_u1': 5.0}
+кінцевий стан:   {'saga': 'COMPLETED', 'bookings': [('b1', 'confirmed')], 'quota_u1': 3.0}
+журнал:
+  01 [s1] saga STARTED
+  02 [s1] -> ReserveSlot op=s1:reserve
+  03 [s1] <- ReserveSlot ok
+  04 [s1] -> ChargeQuota op=s1:charge
+  05 [s1] <- ChargeQuota ok
+  06 [s1] saga COMPLETED
+  07 [s1] повторний старт ігноровано, стан COMPLETED
+перевірка: повтор ReserveSlot позначено duplicate: OK
+перевірка: повтор ChargeQuota позначено duplicate: OK
+перевірка: одне бронювання: OK
+перевірка: списано одноразово (5 -> 3): OK
+перевірка: стан без змін COMPLETED: OK
+
+(стан після невдалої компенсації: {'saga': 'COMPENSATION_PENDING', 'bookings': [('b1', 'confirmed')], 'quota_u1': 1.0})
+
+=== 4. Помилка компенсації з подальшим повтором ===
+початковий стан: {'saga': None, 'bookings': [], 'quota_u1': 1.0}
+кінцевий стан:   {'saga': 'COMPENSATED', 'bookings': [('b1', 'cancelled')], 'quota_u1': 1.0}
+журнал:
+  01 [s1] saga STARTED
+  02 [s1] -> ReserveSlot op=s1:reserve
+  03 [s1] <- ReserveSlot ok
+  04 [s1] -> ChargeQuota op=s1:charge
+  05 [s1] <- ChargeQuota ERR QuotaExceeded
+  06 [s1] крок 2 відхилено: QuotaExceeded; запуск компенсації
+  07 [s1] -> ReleaseSlot op=s1:release
+  08 [s1] <- ReleaseSlot ERR Unavailable
+  09 [s1] компенсація не вдалася (Unavailable); стан COMPENSATION_PENDING, потрібен повтор
+  10 [s1] повтор компенсації
+  11 [s1] -> ReleaseSlot op=s1:release
+  12 [s1] <- ReleaseSlot ok
+  13 [s1] saga COMPENSATED
+перевірка: після збою COMPENSATION_PENDING: OK
+перевірка: після повтору COMPENSATED: OK
+перевірка: слот звільнено: OK
+
+Усі перевірки пройдено.

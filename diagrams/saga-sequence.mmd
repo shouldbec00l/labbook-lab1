@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant C as Клієнт (дослідник)
+    participant O as Оркестратор Saga
+    participant B as Booking (розклад)
+    participant Q as Quota (квоти)
+    C->>O: BookSlotRequest(saga_id)
+    O->>B: ReserveSlot(saga_id, operation_id)
+    B-->>O: ok (слот підтверджено)
+    O->>Q: ChargeQuota(saga_id, operation_id)
+    alt квоти вистачає
+        Q-->>O: ok
+        O-->>C: COMPLETED
+    else відмова (QuotaExceeded / Unavailable)
+        Q-->>O: ERR
+        O->>B: ReleaseSlot (компенсація)
+        alt компенсація вдалася
+            B-->>O: ok
+            O-->>C: COMPENSATED
+        else компенсація не вдалася
+            B-->>O: ERR Unavailable
+            O-->>C: COMPENSATION_PENDING
+            Note over O,B: повтор ReleaseSlot з тим самим operation_id
+        end
+    end
