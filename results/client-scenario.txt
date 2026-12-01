@@ -1,0 +1,6 @@
+1. створено:       BookingView(id='bk-1', status='confirmed', start='2026-12-02T22:00:00+00:00', end='2026-12-02T23:00:00+00:00')
+2. прочитано:      BookingView(id='bk-1', status='confirmed', start='2026-12-02T22:00:00+00:00', end='2026-12-02T23:00:00+00:00')
+3. конфлікт слота: 409 booking_overlap: слот перетинається з наявним бронюванням
+4. скасовано:      BookingView(id='bk-1', status='cancelled', start='2026-12-02T22:00:00+00:00', end='2026-12-02T23:00:00+00:00')
+5. заборонений перехід: 409 invalid_state_transition: cancelled -> completed заборонено
+6. слот знову вільний, нове бронювання: BookingView(id='bk-3', status='confirmed', start='2026-12-02T22:00:00+00:00', end='2026-12-02T23:00:00+00:00')

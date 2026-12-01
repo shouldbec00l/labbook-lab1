@@ -1,0 +1,29 @@
+FAIL створення бронювання
+       - body.status: поле відсутнє
+FAIL читання бронювання
+       - body.status: поле відсутнє
+FAIL скасування бронювання
+       - body.status: поле відсутнє
+OK   заборонений перехід стану
+OK   конфлікт слота
+OK   некоректний інтервал
+OK   відсутнє бронювання
+OK   відсутнє обладнання
+
+Взаємодій: 8, порушень: 3
+exit=1
+E       KeyError: 'status'
+
+src/labbook/api/client.py:22: KeyError
+=========================== short test summary info ============================
+FAILED tests/contract/test_breaking_changes.py::test_baseline_is_compatible
+FAILED tests/contract/test_breaking_changes.py::test_added_optional_field_is_compatible
+FAILED tests/contract/test_breaking_changes.py::test_changed_value_casing_is_detected
+FAILED tests/contract/test_breaking_changes.py::test_semantic_change_passes_schema_but_fails_contract
+FAILED tests/contract/test_provider.py::test_provider_satisfies_consumer_expectation[\u0441\u0442\u0432\u043e\u0440\u0435\u043d\u043d\u044f \u0431\u0440\u043e\u043d\u044e\u0432\u0430\u043d\u043d\u044f]
+FAILED tests/contract/test_provider.py::test_provider_satisfies_consumer_expectation[\u0447\u0438\u0442\u0430\u043d\u043d\u044f \u0431\u0440\u043e\u043d\u044e\u0432\u0430\u043d\u043d\u044f]
+FAILED tests/contract/test_provider.py::test_provider_satisfies_consumer_expectation[\u0441\u043a\u0430\u0441\u0443\u0432\u0430\u043d\u043d\u044f \u0431\u0440\u043e\u043d\u044e\u0432\u0430\u043d\u043d\u044f]
+FAILED tests/test_client_scenario.py::test_client_complete_scenario - KeyErro...
+FAILED tests/test_client_scenario.py::test_client_raises_api_error_with_code
+9 failed, 18 passed in 0.95s
+13 failed, 101 passed in 1.02s

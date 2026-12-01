@@ -32,6 +32,13 @@
 | `results/evaluation.txt`, `results/evaluation.csv` | Результати розрахунку |
 | `diagrams/evaluation-chart.*` | Графік оцінок J і чутливості |
 | `adr/0004-deployment-configuration.md` | Підсумковий ADR |
+| `10-api.md` | ЛР5: ресурс, операції, REST/gRPC/GraphQL, контрактні перевірки, несумісна зміна |
+| `openapi.yaml` | Контракт API (OpenAPI 3.1.1) |
+| `src/labbook/api/` | Сервіс застосунку, HTTP-адаптер, клієнт |
+| `src/labbook/contracts/`, `contracts/booking-client.expectations.json` | Верифікатор і файл очікувань споживача |
+| `run_server.py`, `run_client_scenario.py`, `run_contract_check.py` | Запуск сервера, клієнтського сценарію, контрактної перевірки |
+| `results/client-scenario.txt`, `results/contract-*.txt` | Журнали сценарію та контрактних перевірок до/після несумісної зміни |
+| `adr/0005-rest-api.md` | ADR про REST і контрактні перевірки |
 
 ## Коротко
 
@@ -39,14 +46,14 @@
 
 ## Запуск тестів (ЛР2)
 
-Потрібен Python 3.10+ та pytest.
+Потрібен Python 3.11+ та pytest (для ЛР5 також jsonschema і pyyaml).
 
 ```bash
-pip install pytest
+pip install pytest jsonschema pyyaml
 python -m pytest -v
 ```
 
-Налаштування шляху до `src` задано в `pytest.ini`. Очікуваний результат: `51 passed` (25 тестів домену, 13 тестів Saga, 13 тестів розрахунку).
+Налаштування шляху до `src` задано в `pytest.ini`. Очікуваний результат: `114 passed` (25 домен, 13 Saga, 13 розрахунок, 63 тести API та контрактів).
 
 ## Запуск Saga (ЛР3)
 
@@ -67,3 +74,25 @@ python -m pytest tests/test_scoring.py -v
 ```
 
 Увага: значення в `data/alternatives.json` синтетичні, а результати `benchmark_booking.py` залежать від комп'ютера.
+
+## API та контракти (ЛР5)
+
+**Версії інструментів, на яких виконано роботу:** Python 3.13.18, pytest 9.1.1, jsonschema 4.26.0, PyYAML 6.0.3, OpenAPI 3.1.1. Сервер і клієнт використовують лише стандартну бібліотеку; сторонні пакети потрібні тестам.
+
+```bash
+pip install pytest jsonschema pyyaml
+python run_server.py                  # локальний сервер на http://127.0.0.1:8080
+python run_client_scenario.py         # завершений сценарій через API (сервер піднімається сам)
+python run_contract_check.py          # перевірка провайдера за очікуваннями клієнта (код виходу 1 при порушенні)
+python -m pytest tests/test_api.py tests/test_client_scenario.py tests/contract -v
+```
+
+Приклад запиту до запущеного сервера (PowerShell: `curl.exe`):
+
+```bash
+curl -X POST http://127.0.0.1:8080/equipment/microscope-1/bookings \
+  -H "Content-Type: application/json" \
+  -d '{"user_id":"u1","start":"2030-01-01T10:00:00+00:00","end":"2030-01-01T11:00:00+00:00"}'
+```
+
+Відтворення несумісної зміни: у `src/labbook/api/http.py` замініть ключ `"status"` на `"state"` у `booking_to_json`, запустіть `python run_contract_check.py` (очікується 3 порушення, код 1), поверніть ключ і запустіть знову (0 порушень).

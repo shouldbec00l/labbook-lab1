@@ -1,0 +1,177 @@
+openapi: 3.1.1
+info:
+  title: LabBook Booking API
+  version: 1.0.0
+  description: >
+    API контексту «Бронювання». Власник даних — агрегат EquipmentSchedule (ЛР2).
+    Інші компоненти (SPA, Saga-учасник, інтеграції) змінюють бронювання лише через цей контракт.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /equipment/{equipment_id}/bookings:
+    parameters:
+      - $ref: '#/components/parameters/EquipmentId'
+    post:
+      operationId: createBooking
+      summary: Створити бронювання слота
+      description: >
+        POST, бо створюється новий підлеглий ресурс, а його ідентифікатор призначає сервер.
+        Успіх — 201 Created із заголовком Location і тілом створеного ресурсу.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateBookingRequest'}
+            example: {user_id: u1, start: '2026-12-01T10:00:00+00:00', end: '2026-12-01T11:00:00+00:00'}
+      responses:
+        '201':
+          description: Бронювання створено
+          headers:
+            Location:
+              description: URL створеного ресурсу
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Booking'}
+              example: {id: bk-1, equipment_id: microscope-1, user_id: u1, start: '2026-12-01T10:00:00+00:00', end: '2026-12-01T11:00:00+00:00', status: confirmed}
+        '400':
+          description: Некоректні вхідні дані (JSON, обов'язкові поля, формат часу, недопустимий інтервал, час у минулому)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {error: {code: invalid_request, message: 'завершення має бути пізніше за початок'}}
+        '404':
+          description: Обладнання не знайдено
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {error: {code: equipment_not_found, message: microscope-9}}
+        '409':
+          description: Конфлікт стану (слот перетинається з наявним бронюванням або обладнання на обслуговуванні)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {error: {code: booking_overlap, message: слот перетинається з наявним бронюванням}}
+    get:
+      operationId: listBookings
+      summary: Список бронювань обладнання
+      description: GET безпечний та ідемпотентний; повертає 200 зі списком (можливо порожнім).
+      responses:
+        '200':
+          description: Список бронювань
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Booking'}
+        '404':
+          description: Обладнання не знайдено
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /equipment/{equipment_id}/bookings/{booking_id}:
+    parameters:
+      - $ref: '#/components/parameters/EquipmentId'
+      - $ref: '#/components/parameters/BookingId'
+    get:
+      operationId: getBooking
+      summary: Прочитати бронювання
+      description: GET безпечний та ідемпотентний; 200 або 404.
+      responses:
+        '200':
+          description: Бронювання
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Booking'}
+              example: {id: bk-1, equipment_id: microscope-1, user_id: u1, start: '2026-12-01T10:00:00+00:00', end: '2026-12-01T11:00:00+00:00', status: confirmed}
+        '404':
+          description: Обладнання або бронювання не знайдено
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {error: {code: booking_not_found, message: bk-9}}
+    patch:
+      operationId: changeBookingStatus
+      summary: Змінити стан бронювання
+      description: >
+        PATCH, бо змінюється лише поле status наявного ресурсу (часткове оновлення), а не весь ресурс.
+        Успіх — 200 з оновленим ресурсом (зміна виконана синхронно). Заборонений перехід — 409.
+        Дозволені переходи: confirmed -> cancelled | completed | no_show; кінцеві стани виходів не мають.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeStatusRequest'}
+            example: {status: cancelled}
+      responses:
+        '200':
+          description: Стан змінено
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Booking'}
+              example: {id: bk-1, equipment_id: microscope-1, user_id: u1, start: '2026-12-01T10:00:00+00:00', end: '2026-12-01T11:00:00+00:00', status: cancelled}
+        '400':
+          description: Некоректні вхідні дані (немає status або значення не з переліку)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          description: Обладнання або бронювання не знайдено
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: Заборонений перехід стану
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {error: {code: invalid_state_transition, message: 'cancelled -> completed заборонено'}}
+components:
+  parameters:
+    EquipmentId:
+      name: equipment_id
+      in: path
+      required: true
+      schema: {type: string, minLength: 1}
+      example: microscope-1
+    BookingId:
+      name: booking_id
+      in: path
+      required: true
+      schema: {type: string, minLength: 1}
+      example: bk-1
+  schemas:
+    CreateBookingRequest:
+      type: object
+      required: [user_id, start, end]
+      properties:
+        user_id: {type: string, minLength: 1}
+        start: {type: string, format: date-time, description: Початок із часовою зоною}
+        end: {type: string, format: date-time, description: Кінець із часовою зоною; 15 хв – 8 год після початку}
+    ChangeStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [cancelled, completed, no_show]}
+    Booking:
+      type: object
+      required: [id, equipment_id, user_id, start, end, status]
+      properties:
+        id: {type: string}
+        equipment_id: {type: string}
+        user_id: {type: string}
+        start: {type: string, format: date-time}
+        end: {type: string, format: date-time}
+        status: {type: string, enum: [confirmed, cancelled, completed, no_show]}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, equipment_not_found, booking_not_found, booking_overlap, equipment_unavailable, invalid_state_transition, not_found, method_not_allowed]
+            message: {type: string}

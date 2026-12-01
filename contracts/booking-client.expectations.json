@@ -1,0 +1,257 @@
+{
+  "_note": "Очікування споживача (labbook-web-client) до провайдера (labbook-booking-api). Перевіряються лише поля, які споживач використовує; нові необов'язкові поля провайдера контракт не ламають.",
+  "consumer": "labbook-web-client",
+  "provider": "labbook-booking-api",
+  "interactions": [
+    {
+      "description": "створення бронювання",
+      "provider_state": "обладнання microscope-1 існує без бронювань",
+      "request": {
+        "method": "POST",
+        "path": "/equipment/microscope-1/bookings",
+        "body": {
+          "user_id": "u1",
+          "start": "2026-12-01T10:00:00+00:00",
+          "end": "2026-12-01T11:00:00+00:00"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "value": "confirmed"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        },
+        "body_example": {
+          "id": "bk-1",
+          "equipment_id": "microscope-1",
+          "user_id": "u1",
+          "start": "2026-12-01T10:00:00+00:00",
+          "end": "2026-12-01T11:00:00+00:00",
+          "status": "confirmed"
+        },
+        "headers": {
+          "Location": {
+            "regex": "^/equipment/microscope-1/bookings/.+$"
+          }
+        }
+      }
+    },
+    {
+      "description": "читання бронювання",
+      "provider_state": "бронювання bk-1 підтверджене",
+      "request": {
+        "method": "GET",
+        "path": "/equipment/microscope-1/bookings/bk-1"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": {
+            "value": "bk-1"
+          },
+          "status": {
+            "value": "confirmed"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        },
+        "body_example": {
+          "id": "bk-1",
+          "equipment_id": "microscope-1",
+          "user_id": "u1",
+          "start": "2026-12-01T10:00:00+00:00",
+          "end": "2026-12-01T11:00:00+00:00",
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "description": "скасування бронювання",
+      "provider_state": "бронювання bk-1 підтверджене",
+      "request": {
+        "method": "PATCH",
+        "path": "/equipment/microscope-1/bookings/bk-1",
+        "body": {
+          "status": "cancelled"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": {
+            "value": "bk-1"
+          },
+          "status": {
+            "value": "cancelled"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        },
+        "body_example": {
+          "id": "bk-1",
+          "equipment_id": "microscope-1",
+          "user_id": "u1",
+          "start": "2026-12-01T10:00:00+00:00",
+          "end": "2026-12-01T11:00:00+00:00",
+          "status": "cancelled"
+        }
+      }
+    },
+    {
+      "description": "заборонений перехід стану",
+      "provider_state": "бронювання bk-1 скасоване",
+      "request": {
+        "method": "PATCH",
+        "path": "/equipment/microscope-1/bookings/bk-1",
+        "body": {
+          "status": "completed"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": {
+              "value": "invalid_state_transition"
+            }
+          }
+        },
+        "body_example": {
+          "error": {
+            "code": "invalid_state_transition",
+            "message": "cancelled -> completed заборонено"
+          }
+        }
+      }
+    },
+    {
+      "description": "конфлікт слота",
+      "provider_state": "бронювання bk-1 підтверджене",
+      "request": {
+        "method": "POST",
+        "path": "/equipment/microscope-1/bookings",
+        "body": {
+          "user_id": "u2",
+          "start": "2026-12-01T10:30:00+00:00",
+          "end": "2026-12-01T11:30:00+00:00"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": {
+              "value": "booking_overlap"
+            }
+          }
+        },
+        "body_example": {
+          "error": {
+            "code": "booking_overlap",
+            "message": "слот перетинається з наявним бронюванням"
+          }
+        }
+      }
+    },
+    {
+      "description": "некоректний інтервал",
+      "provider_state": "обладнання microscope-1 існує без бронювань",
+      "request": {
+        "method": "POST",
+        "path": "/equipment/microscope-1/bookings",
+        "body": {
+          "user_id": "u1",
+          "start": "2026-12-01T11:00:00+00:00",
+          "end": "2026-12-01T10:00:00+00:00"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": {
+              "value": "invalid_request"
+            }
+          }
+        },
+        "body_example": {
+          "error": {
+            "code": "invalid_request",
+            "message": "завершення має бути пізніше за початок"
+          }
+        }
+      }
+    },
+    {
+      "description": "відсутнє бронювання",
+      "provider_state": "обладнання microscope-1 існує без бронювань",
+      "request": {
+        "method": "GET",
+        "path": "/equipment/microscope-1/bookings/bk-9"
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": {
+              "value": "booking_not_found"
+            }
+          }
+        },
+        "body_example": {
+          "error": {
+            "code": "booking_not_found",
+            "message": "bk-9"
+          }
+        }
+      }
+    },
+    {
+      "description": "відсутнє обладнання",
+      "provider_state": "обладнання microscope-9 не існує",
+      "request": {
+        "method": "POST",
+        "path": "/equipment/microscope-9/bookings",
+        "body": {
+          "user_id": "u1",
+          "start": "2026-12-01T10:00:00+00:00",
+          "end": "2026-12-01T11:00:00+00:00"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": {
+              "value": "equipment_not_found"
+            }
+          }
+        },
+        "body_example": {
+          "error": {
+            "code": "equipment_not_found",
+            "message": "microscope-9"
+          }
+        }
+      }
+    }
+  ]
+}
