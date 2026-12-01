@@ -1,0 +1,23 @@
+{
+  "_note": "ВСІ значення СИНТЕТИЧНІ (навчальні припущення), не виміри та не тарифи провайдерів. Джерело кожного показника — у полі origin.",
+  "alternatives": {
+    "A": "Модульний моноліт + один PostgreSQL на одному вузлі",
+    "B": "Модульний моноліт у 2 екземплярах + керована хмарна БД із реплікою",
+    "C": "Мікросервіси (Booking, Quota, Notifications), БД на сервіс, Saga"
+  },
+  "criteria": {
+    "latency_p95_ms":  {"title": "p95 затримка бронювання", "unit": "мс",  "direction": "min", "origin": "синтетичне, експертна оцінка"},
+    "availability":    {"title": "Доступність",             "unit": "%",   "direction": "max", "origin": "синтетичне, експертна оцінка"},
+    "monthly_cost":    {"title": "Вартість інфраструктури", "unit": "умовних одиниць/міс", "direction": "min", "origin": "синтетичне, не тариф провайдера"},
+    "ops_hours":       {"title": "Витрати на супровід",     "unit": "людино-год/міс", "direction": "min", "origin": "синтетичне, експертна оцінка"}
+  },
+  "values": {
+    "A": {"latency_p95_ms": 180, "availability": 99.5, "monthly_cost": 100, "ops_hours": 10},
+    "B": {"latency_p95_ms": 140, "availability": 99.9, "monthly_cost": 240, "ops_hours": 22},
+    "C": {"latency_p95_ms": 260, "availability": 99.8, "monthly_cost": 480, "ops_hours": 60}
+  },
+  "weight_sets": {
+    "W1_бюджет_і_простота":   {"latency_p95_ms": 0.15, "availability": 0.15, "monthly_cost": 0.40, "ops_hours": 0.30},
+    "W2_надійність_і_швидкодія": {"latency_p95_ms": 0.30, "availability": 0.40, "monthly_cost": 0.15, "ops_hours": 0.15}
+  }
+}

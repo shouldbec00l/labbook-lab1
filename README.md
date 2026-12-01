@@ -26,6 +26,12 @@
 | `adr/0003-orchestrated-saga.md` | ADR про оркестровану Saga |
 | `src/labbook/saga/` | Контракти, учасники, оркестратор, демонстрація |
 | `results/saga-runs.txt` | Журнали та результати чотирьох перевірок |
+| `09-evaluation.md` | ЛР4: ризики, критерії, розрахунок, чутливість, вигоди й витрати |
+| `data/alternatives.json`, `run_evaluation.py`, `src/labbook/evaluation/` | Дані (синтетичні), скрипт і формули розрахунку |
+| `benchmark_booking.py`, `results/benchmark.txt` | Мікробенчмарк агрегату (виміряно в пам'яті) |
+| `results/evaluation.txt`, `results/evaluation.csv` | Результати розрахунку |
+| `diagrams/evaluation-chart.*` | Графік оцінок J і чутливості |
+| `adr/0004-deployment-configuration.md` | Підсумковий ADR |
 
 ## Коротко
 
@@ -40,7 +46,7 @@ pip install pytest
 python -m pytest -v
 ```
 
-Налаштування шляху до `src` задано в `pytest.ini`. Очікуваний результат: `38 passed` (25 тестів домену й 13 тестів Saga).
+Налаштування шляху до `src` задано в `pytest.ini`. Очікуваний результат: `51 passed` (25 тестів домену, 13 тестів Saga, 13 тестів розрахунку).
 
 ## Запуск Saga (ЛР3)
 
@@ -51,3 +57,13 @@ python -m pytest tests/test_saga.py -v            # автоматичні те�
 ```
 
 Симуляція працює в одному процесі й не зберігає стан після перезапуску (див. `08-saga.md`, розділ 8.7).
+
+## Запуск оцінювання (ЛР4)
+
+```bash
+python run_evaluation.py             # таблиці втрат, J для двох наборів ваг, чутливість
+python benchmark_booking.py          # виміряна залежність часу від кількості бронювань
+python -m pytest tests/test_scoring.py -v
+```
+
+Увага: значення в `data/alternatives.json` синтетичні, а результати `benchmark_booking.py` залежать від комп'ютера.
